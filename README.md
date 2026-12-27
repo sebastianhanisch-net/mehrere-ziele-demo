@@ -8,7 +8,7 @@ Front eines diskreten Problems nicht mehr eine Kurve ist. Bereits veröffentlich
 Das Vehikel ist ein **Mehrziel-Rucksack** mit erfundenen Daten: n Sendungen mit Ladevolumen 1 bis 20, die Hälfte der Gesamtmenge als Kapazität, m = 2 bis 4 Ziele (Erlös, Pünktlichkeitsgewinn, Auslastungsgewinn, Servicegewinn), alle maximiert.
 Die App gibt keine Beratung; sie zeigt Rechenverhalten an erfundenen Beispielen.
 
-Repository: `github.com/sebastianhanisch-net/mehrere-ziele-demo`, App-Adresse `sebastianhanisch-mehrere-ziele-demo` (noch nicht deployt).
+Repository: `github.com/sebastianhanisch-net/mehrere-ziele-demo`, App-Adresse `sebastianhanisch-mehrere-ziele-demo`.
 
 ## Warum dieses Problem
 
@@ -166,6 +166,7 @@ Anteil nicht unterstützter Punkte (Mittel je Instanz) und z-Werte der Schritte,
 
 * Löser-Aufrufe ÷ Frontpunkte steigen vom Fall m = 2 (Kette, (2P + 1) Aufrufe je Instanz) zu m = 3 bei K2 deutlich und streuen stark von Instanz zu Instanz (Spalte „je Instanz“); die Zeilen mit verschiedenen Instanzzahlen sind nicht untereinander vergleichbar, Vergleiche nur bei gleichen Instanzen.
 * **K1 braucht in der Summe über dieselben Instanzen weniger Löser-Aufrufe als K2** (in allen vier Zellen; je Instanz in 15 von 18 Fällen; K2 über dieselben ersten Instanzen gerechnet wie K1, im Test belegt), liefert dabei in drei der vier Zellen mehr Rückgaben außerhalb der Front (in der Zelle unkorreliert, Werte bis 100: gleich viele, 262); beide finden in allen Zellen die ganze Front. Die Rückgaben außerhalb der Front sind dominierte Vektoren der Teilrechtecke.
+* **K2 ist eine einfache Zerlegung:** Sie teilt nur das Rechteck, in dem der Vektor gefunden wurde, und braucht in den vier Zellen 2,2 bis 12,7 Teilprobleme (Skalarisierungen) je Frontpunkt. Dächert und Klamroth geben für drei Ziele eine Zerlegung an, die mit dem ε-Constraint-Verfahren (bei bekannten Schranken und passender Reihenfolge der Suchboxen) höchstens 2 · |Y_N| − 1 Teilprobleme braucht (|Y_N|: Zahl der Frontpunkte); sie ist hier nicht umgesetzt und nicht gemessen.
 * Das feste Raster findet in keiner der gemessenen Zellen die ganze Front: mit 5 × 5 bis 20 × 20 Schranken (bei Werten bis 100 nur 5 × 5 und 10 × 10) fehlen Punkte, auch wenn die Aufrufzahl je Frontpunkt steigt. Ein Raster über alle ganzzahligen Schranken ist nicht gemessen.
 * **Nicht gemessen:** die einseitige Fassung der Schranken und die adaptiven Verfahren der Literatur; eine Aufrufzahl ist keine Zeitangabe.
 
@@ -208,6 +209,7 @@ Die Mitte hat in keiner der acht Zellen den kleinsten Anteil (bei nur 10 Instanz
 * Ehrgott und Tenfelde-Podehl (2003): Nadirwerte sind bei mehr als zwei Zielen schwerer zu bestimmen als Idealwerte (Zusammenfassung gelesen). Dass die Auszahlungstabelle das Nadir überschätzen kann, stand nicht in der gelesenen Zusammenfassung; die Demo misst es in Experiment 1.
 * Kirlik und Sayın (2014): Suche über Rechtecke mit zweistufiger Optimierung je Rechteck für diskrete Mehrziel-Aufgaben, verglichen in Löser-Aufrufen (Zusammenfassung gelesen).
 * Laumanns, Thiele und Zitzler (2005): adaptives ε-Constraint-Verfahren mit O(k^(m−1)) Aufrufen bei k gefundenen Punkten; ein starres Raster kann dagegen exponentiell viele Teilprobleme lösen (Zusammenfassung gelesen).
+* Dächert und Klamroth (2014, arXiv 1305.5266): höchstens 2 · |Y_N| − 1 Teilprobleme bei drei Zielen mit dem ε-Constraint-Verfahren und passender Reihenfolge der Suchboxen (Zusammenfassung, Einleitung und Abschnitt 4 gelesen).
 * Deb, Pratap, Agarwal und Meyarivan (2002): NSGA-II (Zusammenfassung gelesen). Haimes u. a. (1971): ε-Constraint (nur sekundär gesehen).
 Diese Werte aus der Literatur sind keine Messung dieser Demo; die Obergrenzen der Literatur sind keine Behauptung über die hier gemessenen Zellen.
 
@@ -221,7 +223,7 @@ Diese Werte aus der Literatur sind keine Messung dieser Demo; die Obergrenzen de
 
 ## Verifikation
 
-Testzahl: 196 (Stand `pytest --collect-only`).
+Testzahl: 197 (Stand `pytest --collect-only`).
 
 - **Kern** (`tests/test_algorithm.py`, `tests/test_edge_cases.py`): jede Einheit an der Handinstanz von Hand gerechnet (Front, Nadir, Tabelle, Tschebyscheff mit Gleichstand, unterstützt gegen schwach unterstützt, ε-Constraint 26 Aufrufe, Kette 7 Aufrufe, Raster); Randfälle n = 1 und 2, lauter gleiche Werte, Grenze Gewicht = Kapazität, Spanne null; ein absichtlich falscher Dominanzprüfer wird gefunden.
 - **Orakel** (`tests/test_oracle_mehrere_ziele.py`): DP = Aufzählung = Definition; `nd_filter` gegen paarweise Definition; Tabelle gegen die Definition (bei m = 2 mit `lex` 200 Instanzen fehlerfrei); Tschebyscheff in Bruchrechnung; Stützung auf drei Wegen; jeder HiGHS-Aufruf gegen die Aufzählung seines Rechtecks; Hypervolumen gegen Zellenzählung; Blockstrom gleich sequentiellem SplitMix64.

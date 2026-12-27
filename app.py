@@ -409,7 +409,7 @@ st.subheader("🔬 Experiment 4: Kosten des ε-Constraint-Verfahrens bei drei Zi
 st.markdown(
     """
 Beim **ε-Constraint-Verfahren** wird ein Ziel maximiert, die anderen werden durch Schranken begrenzt; jede Skalarisierung ist eine ganzzahlige lineare Optimierung (hier `scipy.optimize.milp`, HiGHS, Lücke 0).
-Bei **zwei Zielen** bleibt von der Rechteckzerlegung eine Kette (Schranke z₂ + 1): (2P + 1) Löser-Aufrufe für P Frontpunkte. Bei **drei Zielen** zerlegt jeder gefundene Punkt das Suchrechteck in zwei Rechtecke; es entstehen
+Bei **zwei Zielen** bleibt von der Rechteckzerlegung eine Kette (Schranke y₂ + 1): (2P + 1) Löser-Aufrufe für P Frontpunkte. Bei **drei Zielen** zerlegt jeder gefundene Punkt das Suchrechteck in zwei Rechtecke; es entstehen
 unzulässige Teilprobleme und Rückgaben, die selbst nicht auf der Front liegen. **K2**: zweiseitig, disjunkt, zweistufig (erst Ziel 1, dann die Summe der anderen bei festem Ziel 1); **K1**: dieselbe Zerlegung einstufig;
 **Raster**: g × g feste Schranken. **Zähleinheiten:** Löser-Aufrufe (jede MIP-Lösung einzeln) und Skalarisierungen (Teilprobleme) stehen getrennt.
 """
@@ -558,7 +558,7 @@ st.markdown(
 | **Frontpunkt-Zeilen in der Tabelle.** | Mit einem beliebigen Optimierer als Zeile ist die Tabelle schon bei zwei Zielen manchmal falsch, dann **schlechter** als das wahre Nadir. | Experiment 1, Preset „Beliebige Wahl bei Gleichstand“ |
 | **Nadir aus der Front.** | Das wahre Nadir braucht die ganze Front; sie ist nur bis n = 30 gerechnet. Nadir-Fehler und Tschebyscheff-Wahl sind getrennt gemessen: „anderer Punkt“ heißt nicht „schlechterer Punkt“. | Experiment 1 |
 | **Stützung mit Toleranz.** | „Unterstützt“ wird per LP mit Toleranz 1e-9 entschieden, nicht exakt; die Handinstanz und kleine Fronten sind mit einem zweiten und dritten Weg gegengeprüft. | Experiment 2 |
-| **Löser-Aufrufe je Frontpunkt gelten für die gemessene Zerlegung.** | K2 ist die gemessene Fassung; einseitige Schranken und adaptive Verfahren sind nicht gemessen, die Aufrufzahl hängt stark an der Instanz. Eine Aufrufzahl ist keine Zeitangabe. | Experiment 4 |
+| **Löser-Aufrufe je Frontpunkt gelten für die gemessene Zerlegung.** | K2 ist die gemessene Fassung, eine einfache Zerlegung; für drei Ziele gibt es eine Zerlegung, die mit dem ε-Constraint-Verfahren und passender Reihenfolge höchstens zweimal so viele Teilprobleme wie Frontpunkte (minus 1) braucht (Dächert und Klamroth, 2014). Sie, einseitige Schranken und adaptive Verfahren sind nicht gemessen; die Aufrufzahl hängt stark an der Instanz und ist keine Zeitangabe. | Experiment 4 |
 | **NSGA-II nicht abgestimmt, n ≤ 22.** | Mit größerer Population, Abstimmung oder größeren n können die Anteile anders liegen; über „ab drei Zielen scheitert die Evolution“ sagt die Demo nichts. | Experiment 5 |
 | **Zwei Ziele sind in den Nachbar-Demos gezeigt.** | Mit zwei Zielen stimmt die Tabelle (mit Frontpunkt-Zeilen), und die Zerlegung ist eine Kette; Verfahren bei zwei Zielen stehen in den Demos zu Pareto-Front, ε-Constraint und Tschebyscheff der Linie „Mehrziel exakt“. | alle |
 """
@@ -612,20 +612,20 @@ minimiert; bei gleichem Wert gewinnt die kleinste Summe der Abstände $g_k = (z_
 $$N(q) = \binom{q-1}{m-1}$$
 Gewichtsvektoren.
 
-**Unterstützt.** Ein Frontpunkt $q \in Y_N$ heißt unterstützt, wenn es $\lambda_k > 0$ gibt mit
-$$\lambda^\top q \;\ge\; \lambda^\top y \quad \text{für alle } y \in Y_N .$$
+**Unterstützt.** Ein Frontpunkt $\bar y \in Y_N$ heißt unterstützt, wenn es $\lambda_k > 0$ gibt mit
+$$\lambda^\top \bar y \;\ge\; \lambda^\top y \quad \text{für alle } y \in Y_N .$$
 Er heißt schwach unterstützt, wenn dies mit $\lambda \ge 0$ gilt; bei m = 2 sind beide Begriffe gleich, ab m = 3 nicht (Beispiel $\{(5,3,0), (5,0,3), (5,1,1)\}$: der Punkt $(5,1,1)$ ist für $\lambda = (1,0,0)$ Maximierer, für kein $\lambda > 0$).
 
 **ε-Constraint und Rechteckzerlegung (m = 3).** Eine Skalarisierung für das Rechteck $[l_2, u_2] \times [l_3, u_3]$ löst
 $$\max f_1(x) \quad \text{unter } l_j \le f_j(x) \le u_j \;(j = 2, 3), \quad \sum_i w_i x_i \le c ,$$
 und zweistufig danach
 $$\max f_2(x) + f_3(x) \quad \text{unter } f_1(x) \ge v_1 \text{ und denselben Schranken} .$$
-Ein gefundener Vektor $z$ zerlegt das Rechteck in $[l_2, z_2] \times [z_3 + 1, u_3]$ und $[z_2 + 1, u_2] \times [l_3, u_3]$. Bei m = 2 bleibt die Kette $l_2 \leftarrow z_2 + 1$ mit $2P + 1$ Löser-Aufrufen für P Frontpunkte.
+Ein gefundener Vektor $y$ zerlegt das Rechteck in $[l_2, y_2] \times [y_3 + 1, u_3]$ und $[y_2 + 1, u_2] \times [l_3, u_3]$. Bei m = 2 bleibt die Kette $l_2 \leftarrow y_2 + 1$ mit $2P + 1$ Löser-Aufrufen für P Frontpunkte.
 
 **Konstruierte Familie.** Mit Gewicht 1 und Kapazität $\lfloor n/2 \rfloor$ ist die Front die Menge der $k \in \mathbb{N}^m$ mit $\sum_j k_j = \lfloor n/2 \rfloor$ und $k_j \le c_j$; ihre Größe ist der Koeffizient von $x^{\lfloor n/2 \rfloor}$ in $\prod_j (1 + x + \dots + x^{c_j})$.
 
 **Literatur** (aus der Literatur, Zusammenfassung gelesen; vor einer Veröffentlichung am Original zu prüfen): Ehrgott und Tenfelde-Podehl (2003), Berechnung von Ideal- und Nadirwerten, EJOR 151, 119–139 (Nadir schwerer als Ideal); Kirlik und Sayın (2014), EJOR 232, 479–488 (Rechteckverfahren
-für diskrete Mehrziel-Aufgaben); Laumanns, Thiele und Zitzler (2005), adaptives ε-Constraint-Verfahren, Dagstuhl Seminar Proceedings 04461 (O(k^(m−1)) Aufrufe bei k gefundenen Punkten); Deb, Pratap, Agarwal und Meyarivan (2002), NSGA-II, IEEE TEC 6(2), 182–197.
+für diskrete Mehrziel-Aufgaben); Laumanns, Thiele und Zitzler (2005), adaptives ε-Constraint-Verfahren, Dagstuhl Seminar Proceedings 04461 (O(k^(m−1)) Aufrufe bei k gefundenen Punkten); Deb, Pratap, Agarwal und Meyarivan (2002), NSGA-II, IEEE TEC 6(2), 182–197; Dächert und Klamroth (2014), arXiv 1305.5266 (höchstens 2·|Y_N| − 1 Teilprobleme bei drei Zielen mit dem ε-Constraint-Verfahren und passender Reihenfolge der Suchboxen).
         """
     )
 

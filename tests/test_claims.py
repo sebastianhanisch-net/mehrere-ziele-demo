@@ -242,6 +242,12 @@ def test_e4_k2_costs_more_per_point_than_the_chain_at_two_goals():
         assert n_ch == len(cell["K2"])
 
 
+def test_e4_k2_scalarizations_per_front_point_range_in_the_readme():
+    werte = [sum(r["scal"] for r in cell["K2"]) / sum(r["P"] for r in cell["K2"]) for cell in FZ["e4"].values()]
+    assert len(werte) == 4 and f"in den vier Zellen {de(min(werte))} bis {de(max(werte))} Teilprobleme" in README
+    assert min(werte) > 2                                                   # in jeder Zelle mehr als 2 je Frontpunkt
+
+
 def test_e4_readme_sentences():
     assert "Das feste Raster findet in keiner der gemessenen Zellen die ganze Front" in README
     for key, cell in FZ["e4"].items():
